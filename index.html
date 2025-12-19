@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Ultimate Frisbee Coach - Disc Time Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+            padding-top: max(10px, env(safe-area-inset-top));
+            padding-bottom: max(10px, env(safe-area-inset-bottom));
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 1.8em;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 0.95em;
+            opacity: 0.9;
+        }
+
+        .form-section {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        #addPlayerForm {
+            display: grid;
+            grid-template-columns: 1fr 80px auto;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .thresholds-form {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            align-items: start;
+        }
+
+        .threshold-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            align-items: stretch;
+        }
+
+        .threshold-group label {
+            font-size: 0.75em;
+            color: #333;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .form-group {
+            margin-bottom: 0;
+        }
+
+        .form-group input {
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+            width: 100%;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 12px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.95em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+            font-size: 0.85em;
+            padding: 8px 12px;
+        }
+
+        .btn-danger:active {
+            background: #dc2626;
+        }
+
+        .players-section {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .player-row {
+            background: white;
+            border-radius: 10px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .player-info {
+            flex: 0 0 auto;
+            min-width: 80px;
+        }
+
+        .player-name {
+            color: #333;
+            font-weight: 600;
+            font-size: 1em;
+            margin-bottom: 3px;
+        }
+
+        .player-number {
+            background: #667eea;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.8em;
+            display: inline-block;
+        }
+
+        .timer-btn {
+            flex: 0 0 auto;
+            width: 90px;
+            height: 90px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: 2.2em;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Courier New', monospace;
+            user-select: none;
+            transition: all 0.1s;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .timer-btn:active {
+            transform: scale(0.95);
+            box-shadow: 0 2px 6px rgba(102, 126, 234, 0.5);
+            background: linear-gradient(135deg, #5568d3 0%, #653a8a 100%);
+        }
+
+        .timer-btn.high-duration {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+        }
+
+        .timer-btn.high-duration:active {
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+        }
+
+        /* duration color classes (use !important so they override recent badge styles) */
+        .dur-green {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+            color: white !important;
+        }
+
+        .dur-blue {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%) !important;
+            color: white !important;
+        }
+
+        .dur-orange {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+            color: white !important;
+        }
+
+        .dur-red {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
+            color: white !important;
+        }
+
+        .possessions-list {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 0;
+            overflow-y: auto;
+            max-height: 90px;
+            padding-right: 4px;
+        }
+
+        .stats-container {
+            flex: 0 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            text-align: center;
+            min-width: 50px;
+        }
+
+        .stat-item {
+            font-size: 0.7em;
+            color: #999;
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+        }
+
+        .stat-label {
+            font-size: 0.65em;
+            color: #bbb;
+            text-transform: uppercase;
+        }
+
+        .stat-value {
+            font-size: 0.8em;
+            color: #667eea;
+        }
+
+        .possession-badge {
+            background: #f0f0f0;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.75em;
+            color: #666;
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 4px;
+        }
+
+        .possession-badge.recent {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        .possession-badge.high-duration {
+            background: #ef4444;
+            color: white;
+        }
+
+        .possession-delete-btn {
+            background: none;
+            border: none;
+            color: inherit;
+            cursor: pointer;
+            font-size: 0.9em;
+            padding: 0;
+            margin: 0;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+
+        .possession-delete-btn:active {
+            opacity: 1;
+        }
+
+        .empty-state {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            color: #999;
+            margin-top: 30px;
+        }
+
+        .empty-state p {
+            font-size: 1em;
+        }
+
+        .player-row-remove {
+            flex: 0 0 auto;
+        }
+
+        .global-summary {
+            background: rgba(255,255,255,0.95);
+            border-radius: 10px;
+            padding: 10px 12px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+
+
+        .summary-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 60px;
+        }
+
+        .summary-item .label {
+            font-size: 0.7em;
+            color: #888;
+            text-transform: uppercase;
+        }
+
+        .summary-item .value {
+            font-size: 1.05em;
+            color: #333;
+            font-weight: 700;
+            font-family: 'Courier New', monospace;
+        }
+
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.5em;
+            }
+
+            .timer-btn {
+                width: 80px;
+                height: 80px;
+                font-size: 1.8em;
+            }
+
+            .form-group {
+                grid-template-columns: 1fr;
+            }
+
+            .form-group label {
+                display: none;
+            }
+
+            .form-group input {
+                width: 100%;
+            }
+
+            .form-group input[type="number"] {
+                width: 100%;
+            }
+
+            /* Ensure threshold inputs stack and fit on small screens */
+            .thresholds-form {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .threshold-group input {
+                width: 100%;
+                padding: 8px;
+                font-size: 0.95em;
+            }
+
+            /* dual-range slider visuals for small screens */
+            .slider-wrap input[type=range] {
+                height: 36px;
+            }
+
+            /* Compact global summary for small screens */
+            .global-summary {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 8px;
+                padding: 8px;
+            }
+
+            .summary-item {
+                display: flex;
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+                min-width: 0;
+                padding: 2px 0;
+            }
+
+            .summary-item .label {
+                font-size: 0.65em;
+                color: #666;
+            }
+
+            .summary-item .value {
+                font-size: 0.95em;
+                color: #333;
+                font-family: 'Courier New', monospace;
+            }
+
+            /* make slider value row wrap and smaller */
+            .slider-values {
+                font-size: 0.85em;
+                gap: 8px;
+                flex-wrap: wrap;
+            }
+        }
+
+        /* Dual-range slider base styles */
+        .slider-wrap {
+            position: relative;
+            height: 36px;
+        }
+
+        .slider-wrap input[type=range] {
+            -webkit-appearance: none;
+            appearance: none;
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 100%;
+            background: transparent;
+            pointer-events: none; /* enabled for thumbs only via pseudo */
+        }
+
+        .slider-wrap input[type=range]::-webkit-slider-runnable-track {
+            height: 8px;
+            background: #e6e6e6;
+            border-radius: 6px;
+        }
+
+        .slider-wrap input[type=range]::-moz-range-track {
+            height: 8px;
+            background: #e6e6e6;
+            border-radius: 6px;
+        }
+
+        .slider-wrap input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            pointer-events: auto;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 3px solid #667eea;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+            margin-top: -6px;
+        }
+
+        .slider-wrap input[type=range]::-moz-range-thumb {
+            pointer-events: auto;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 3px solid #667eea;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        }
+
+        .slider-track {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            height: 8px;
+            border-radius: 6px;
+            background: linear-gradient(90deg, #10b981 0%, #3b82f6 50%, #f59e0b 75%, #ef4444 100%);
+            opacity: 0.25;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚡ Ultimate Coach</h1>
+            <p>Disc Time Tracker</p>
+        </div>
+
+        <!-- Form Section -->
+        <div class="form-section">
+            <form id="addPlayerForm">
+                <div class="form-group">
+                    <input type="text" id="playerName" placeholder="Player name" required>
+                </div>
+                <div class="form-group">
+                    <input type="number" id="playerNumber" placeholder="#" min="1" max="999" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Add</button>
+            </form>
+        </div>
+
+        <!-- Thresholds (seconds) - replaced with dual-range slider for target & acceptable -->
+        <div class="form-section" style="padding:10px 15px; margin-bottom:12px;">
+            <form id="thresholdsForm" onsubmit="return false;" class="thresholds-form">
+                <div class="threshold-group" style="width:100%;">
+                    <label style="text-align:left; margin-bottom:8px; font-size:0.9em;">Thresholds (seconds)</label>
+                    <div class="slider-wrap" style="position:relative; padding:12px 0;">
+                        <input id="targetRange" type="range" min="0" max="10" step="0.1" value="3" />
+                        <input id="acceptableRange" type="range" min="0" max="10" step="0.1" value="6" />
+                        <div class="slider-track" aria-hidden="true"></div>
+                    </div>
+                    <div class="slider-values" style="display:flex; gap:12px; justify-content:space-between; font-size:0.9em; color:#444;">
+                        <div>Target: <strong id="targetValue">3.0</strong>s</div>
+                        <div>Acceptable: <strong id="acceptableValue">6.0</strong>s</div>
+                        <div>Stall Out: <strong id="stallValue">10</strong>s</div>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Players Section -->
+        <div class="players-section" id="playersContainer">
+            <div class="empty-state">
+                <p>No players yet. Add a player to start!</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class Player {
+            constructor(name, number) {
+                this.id = Date.now();
+                this.name = name;
+                this.number = number;
+                this.possessions = [];
+            }
+
+            addPossession(duration) {
+                this.possessions.push(duration);
+            }
+
+            getLastFivePossessions() {
+                return this.possessions.slice(-5);
+            }
+
+            getMaxDuration() {
+                if (this.possessions.length === 0) return 0;
+                return Math.max(...this.possessions);
+            }
+
+            getMinDuration() {
+                if (this.possessions.length === 0) return 0;
+                return Math.min(...this.possessions);
+            }
+
+            getAverageDuration() {
+                if (this.possessions.length === 0) return 0;
+                const total = this.possessions.reduce((sum, p) => sum + p, 0);
+                return total / this.possessions.length;
+            }
+
+            removePossession(index) {
+                this.possessions.splice(index, 1);
+            }
+        }
+
+        class CoachApp {
+            constructor() {
+                this.players = this.loadFromLocalStorage() || [];
+                this.timerIntervals = {};
+                this.thresholds = this.loadThresholds() || { target: 3000, acceptable: 6000, stall: 10000 };
+                this.init();
+            }
+
+            init() {
+                document.getElementById('addPlayerForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.addPlayer();
+                });
+                // thresholds slider inputs (dual-range for target & acceptable)
+                const targetRange = document.getElementById('targetRange');
+                const acceptableRange = document.getElementById('acceptableRange');
+                const targetValueSpan = document.getElementById('targetValue');
+                const acceptableValueSpan = document.getElementById('acceptableValue');
+                const stallValueSpan = document.getElementById('stallValue');
+
+                if (targetRange && acceptableRange && targetValueSpan && acceptableValueSpan && stallValueSpan) {
+                    // initialize values from thresholds (stored in ms)
+                    targetRange.value = (this.thresholds.target / 1000).toString();
+                    acceptableRange.value = (this.thresholds.acceptable / 1000).toString();
+                    targetValueSpan.textContent = parseFloat(targetRange.value).toFixed(1);
+                    acceptableValueSpan.textContent = parseFloat(acceptableRange.value).toFixed(1);
+                    stallValueSpan.textContent = (this.thresholds.stall / 1000).toFixed(0);
+
+                    const clampAndSave = () => {
+                        // ensure target <= acceptable
+                        let t = parseFloat(targetRange.value) || 0;
+                        let a = parseFloat(acceptableRange.value) || 0;
+                        if (t > a) {
+                            // keep target at or below acceptable
+                            if (this._lastChanged === 'target') a = t, acceptableRange.value = a.toString();
+                            else t = a, targetRange.value = t.toString();
+                        }
+
+                        targetValueSpan.textContent = t.toFixed(1);
+                        acceptableValueSpan.textContent = a.toFixed(1);
+
+                        this.thresholds = { target: Math.max(0, t * 1000), acceptable: Math.max(0, a * 1000), stall: 10000 };
+                        this.saveThresholds();
+                        this.render();
+                    };
+
+                    targetRange.addEventListener('input', () => { this._lastChanged = 'target'; clampAndSave(); });
+                    acceptableRange.addEventListener('input', () => { this._lastChanged = 'acceptable'; clampAndSave(); });
+                }
+
+                this.render();
+            }
+
+            saveThresholds() {
+                localStorage.setItem('ultimateCoachThresholds', JSON.stringify(this.thresholds));
+            }
+
+            loadThresholds() {
+                const t = localStorage.getItem('ultimateCoachThresholds');
+                if (!t) return null;
+                try {
+                    return JSON.parse(t);
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            getDurationClass(milliseconds) {
+                if (milliseconds <= this.thresholds.target) return 'dur-green';
+                if (milliseconds <= this.thresholds.acceptable) return 'dur-blue';
+                if (milliseconds <= this.thresholds.stall) return 'dur-orange';
+                return 'dur-red';
+            }
+
+            vibrate(pattern) {
+                if (navigator.vibrate) {
+                    navigator.vibrate(pattern);
+                } else if (navigator.webkitVibrate) {
+                    navigator.webkitVibrate(pattern);
+                }
+            }
+
+            getThresholdLevel(durationClass) {
+                // map class to threshold level (1, 2, 3, 4)
+                switch (durationClass) {
+                    case 'dur-green': return 0; // no vibration for green (under target)
+                    case 'dur-blue': return 1;  // 1 pulse for target threshold
+                    case 'dur-orange': return 2; // 2 pulses for acceptable threshold
+                    case 'dur-red': return 3;    // 3 pulses for stall-out threshold
+                    default: return 0;
+                }
+            }
+
+            vibratePattern(level) {
+                if (level === 0) return; // no vibration for green
+                const pattern = [];
+                for (let i = 0; i < level; i++) {
+                    pattern.push(100); // 100ms vibration
+                    if (i < level - 1) pattern.push(150); // 150ms gap between pulses
+                }
+                this.vibrate(pattern);
+            }
+
+            addPlayer() {
+                const nameInput = document.getElementById('playerName');
+                const numberInput = document.getElementById('playerNumber');
+
+                const name = nameInput.value.trim();
+                const number = numberInput.value.trim();
+
+                if (name && number) {
+                    const player = new Player(name, number);
+                    this.players.push(player);
+                    this.saveToLocalStorage();
+                    this.render();
+                    nameInput.value = '';
+                    numberInput.value = '';
+                    nameInput.focus();
+                }
+            }
+
+            removePlayer(id) {
+                this.players = this.players.filter(p => p.id !== id);
+                this.saveToLocalStorage();
+                this.render();
+            }
+
+            removePossession(playerId, index) {
+                const player = this.players.find(p => p.id === playerId);
+                if (player) {
+                    player.removePossession(index);
+                    this.saveToLocalStorage();
+                    this.render();
+                }
+            }
+
+            startTimer(id) {
+                const player = this.players.find(p => p.id === id);
+                if (!player) return;
+
+                const startTime = Date.now();
+                const btn = document.getElementById(`timer-btn-${id}`);
+                let lastClass = this.getDurationClass(0);
+
+                const interval = setInterval(() => {
+                    const elapsed = Date.now() - startTime;
+                    btn.textContent = this.formatTime(elapsed);
+                    // apply dynamic class based on thresholds
+                    const cls = this.getDurationClass(elapsed);
+                    if (cls !== lastClass) {
+                        const thresholdLevel = this.getThresholdLevel(cls);
+                        this.vibratePattern(thresholdLevel); // vibrate N times for Nth threshold
+                        lastClass = cls;
+                    }
+                    btn.classList.remove('dur-green','dur-blue','dur-orange','dur-red','high-duration');
+                    btn.classList.add(cls);
+                }, 100);
+
+                this.timerIntervals[id] = { interval, startTime };
+            }
+
+            endTimer(id) {
+                const player = this.players.find(p => p.id === id);
+                if (!player) return;
+
+                if (this.timerIntervals[id]) {
+                    const { interval, startTime } = this.timerIntervals[id];
+                    clearInterval(interval);
+                    
+                    const duration = Date.now() - startTime;
+                    player.addPossession(duration);
+                    this.saveToLocalStorage();
+                    
+                    delete this.timerIntervals[id];
+                    this.render();
+                }
+            }
+
+
+
+            formatTime(milliseconds) {
+                if (milliseconds > 10000) {
+                    const totalSeconds = Math.floor(milliseconds / 1000);
+                    const seconds = totalSeconds % 60;
+                    const ms = Math.floor((milliseconds % 1000) / 100);
+                    return `${String(seconds).padStart(2, '0')}.${ms}`;
+                } else {
+                    const totalSeconds = Math.floor(milliseconds / 1000);
+                    const tenths = Math.floor((milliseconds % 1000) / 100);
+                    const hundredths = Math.floor((milliseconds % 100) / 10);
+                    return `${totalSeconds}.${String(tenths).padStart(1, '0')}${hundredths}`;
+                }
+            }
+
+            formatDurationShort(milliseconds) {
+                if (milliseconds > 10000) {
+                    const totalSeconds = Math.floor(milliseconds / 1000);
+                    const seconds = totalSeconds % 60;
+                    const ms = Math.floor((milliseconds % 1000) / 100);
+                    return `${String(seconds).padStart(2, '0')}.${ms}`;
+                } else {
+                    const totalSeconds = Math.floor(milliseconds / 1000);
+                    const tenths = Math.floor((milliseconds % 1000) / 100);
+                    const hundredths = Math.floor((milliseconds % 100) / 10);
+                    return `${totalSeconds}.${String(tenths).padStart(1, '0')}${hundredths}`;
+                }
+            }
+
+
+
+            render() {
+                const container = document.getElementById('playersContainer');
+
+                if (this.players.length === 0) {
+                    container.innerHTML = '<div class="empty-state"><p>No players yet. Add a player to start!</p></div>';
+                    return;
+                }
+
+                // aggregate durations across all players
+                const allDurations = this.players.reduce((acc, p) => acc.concat(p.possessions), []);
+                const totalCount = allDurations.length;
+                const avgDuration = totalCount > 0 ? Math.round(allDurations.reduce((s, d) => s + d, 0) / totalCount) : 0;
+                const underCount = allDurations.filter(d => d < this.thresholds.target).length;
+                const betweenTargetAcceptable = allDurations.filter(d => d >= this.thresholds.target && d < this.thresholds.acceptable).length;
+                const betweenAcceptableStall = allDurations.filter(d => d >= this.thresholds.acceptable && d < this.thresholds.stall).length;
+                const overStall = allDurations.filter(d => d >= this.thresholds.stall).length;
+
+                const summaryHtml = `
+                    <div class="global-summary">
+                        <div class="summary-item"><div class="label">Count</div><div class="value">${totalCount}</div></div>
+                        <div class="summary-item"><div class="label">Avg</div><div class="value">${this.formatDurationShort(avgDuration)}</div></div>
+                        <div class="summary-item"><div class="label">&lt; Target</div><div class="value">${underCount}</div></div>
+                        <div class="summary-item"><div class="label">Target–Accept</div><div class="value">${betweenTargetAcceptable}</div></div>
+                        <div class="summary-item"><div class="label">Accept–Stall</div><div class="value">${betweenAcceptableStall}</div></div>
+                        <div class="summary-item"><div class="label">≥ Stall</div><div class="value">${overStall}</div></div>
+                    </div>
+                `;
+
+                const playersHtml = this.players.map(player => {
+                    const lastFive = player.getLastFivePossessions();
+                    const maxDuration = player.getMaxDuration();
+                    const minDuration = player.getMinDuration();
+                    const avgDurationPlayer = player.getAverageDuration();
+                    
+                    return `
+                        <div class="player-row">
+                            <div class="player-info">
+                                <div class="player-name">${player.name}</div>
+                                <span class="player-number">#${player.number}</span>
+                            </div>
+
+                            <button 
+                                id="timer-btn-${player.id}"
+                                class="timer-btn"
+                                onmousedown="app.startTimer(${player.id})"
+                                onmouseup="app.endTimer(${player.id})"
+                                onmouseleave="app.endTimer(${player.id})"
+                                ontouchstart="app.startTimer(${player.id})"
+                                ontouchend="app.endTimer(${player.id})"
+                            >
+                                00.0
+                            </button>
+
+                            <div class="stats-container">
+                                <div class="stat-item">
+                                    <div class="stat-label">Count</div>
+                                    <div class="stat-value">${player.possessions.length}</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-label">Max</div>
+                                    <div class="stat-value">${this.formatDurationShort(maxDuration)}</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-label">Avg</div>
+                                    <div class="stat-value">${this.formatDurationShort(avgDurationPlayer)}</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-label">Min</div>
+                                    <div class="stat-value">${this.formatDurationShort(minDuration)}</div>
+                                </div>
+                            </div>
+
+                            <div class="possessions-list">
+                                ${lastFive.length > 0 ? lastFive.reverse().map((duration, idx) => {
+                                    const actualIndex = player.possessions.length - 1 - idx;
+                                    const cls = this.getDurationClass(duration);
+                                    return `<div class="possession-badge recent ${cls}">
+                                        <span>${this.formatDurationShort(duration)}</span>
+                                        <button class="possession-delete-btn" onclick="app.removePossession(${player.id}, ${actualIndex})">×</button>
+                                    </div>`;
+                                }).join('') : '<div style="color: #ccc; font-size: 0.8em;">—</div>'}
+                            </div>
+
+                            <div class="player-row-remove">
+                                <button class="btn btn-danger" onclick="app.removePlayer(${player.id})">×</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                container.innerHTML = summaryHtml + playersHtml;
+            }
+
+            saveToLocalStorage() {
+                const data = this.players.map(p => ({
+                    id: p.id,
+                    name: p.name,
+                    number: p.number,
+                    possessions: p.possessions
+                }));
+                localStorage.setItem('ultimateCoachData', JSON.stringify(data));
+            }
+
+            loadFromLocalStorage() {
+                const data = localStorage.getItem('ultimateCoachData');
+                if (data) {
+                    const parsed = JSON.parse(data);
+                    return parsed.map(p => {
+                        const player = new Player(p.name, p.number);
+                        player.id = p.id;
+                        player.possessions = p.possessions || [];
+                        return player;
+                    });
+                }
+                return null;
+            }
+        }
+
+        const app = new CoachApp();
+    </script>
+</body>
+</html>

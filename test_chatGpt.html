@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Ultimate Frisbee - Temps de possession</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        padding: 20px;
+        background: #f4f4f4;
+    }
+
+    h1 {
+        text-align: center;
+    }
+
+    form {
+        margin-bottom: 20px;
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+    }
+
+    input {
+        padding: 8px;
+        font-size: 16px;
+    }
+
+    button {
+        padding: 10px 15px;
+        font-size: 16px;
+        cursor: pointer;
+    }
+
+    .player {
+        background: white;
+        padding: 10px;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-radius: 5px;
+    }
+
+    .player-info {
+        font-weight: bold;
+    }
+
+    .player-time {
+        margin-left: 10px;
+        min-width: 120px;
+        text-align: right;
+    }
+
+    .hold-button {
+        background: #3498db;
+        color: white;
+        border: none;
+        border-radius: 5px;
+    }
+
+    .hold-button:active {
+        background: #1d6fa5;
+    }
+</style>
+</head>
+
+<body>
+
+<h1>Temps de possession - Ultimate Frisbee</h1>
+
+<form id="playerForm">
+    <input type="text" id="name" placeholder="Nom" required>
+    <input type="number" id="number" placeholder="Numéro" required>
+    <button type="submit">Ajouter joueur</button>
+</form>
+
+<div id="players"></div>
+
+<script>
+const playersDiv = document.getElementById("players");
+const form = document.getElementById("playerForm");
+
+form.addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    const name = document.getElementById("name").value;
+    const number = document.getElementById("number").value;
+
+    addPlayer(name, number);
+
+    form.reset();
+});
+
+function addPlayer(name, number) {
+    let totalTime = 0;
+    let startTime = null;
+
+    const playerDiv = document.createElement("div");
+    playerDiv.className = "player";
+
+    const info = document.createElement("div");
+    info.className = "player-info";
+    info.textContent = `${name} (#${number})`;
+
+    const button = document.createElement("button");
+    button.className = "hold-button";
+    button.textContent = "Possession";
+
+    const timeDisplay = document.createElement("div");
+    timeDisplay.className = "player-time";
+    timeDisplay.textContent = "0.00 s";
+
+    const start = () => {
+        startTime = performance.now();
+    };
+
+    const stop = () => {
+        if (startTime !== null) {
+            const elapsed = (performance.now() - startTime) / 1000;
+            totalTime += elapsed;
+            timeDisplay.textContent = totalTime.toFixed(2) + " s";
+            startTime = null;
+        }
+    };
+
+    // Souris
+    button.addEventListener("mousedown", start);
+    button.addEventListener("mouseup", stop);
+    button.addEventListener("mouseleave", stop);
+
+    // Tactile
+    button.addEventListener("touchstart", start);
+    button.addEventListener("touchend", stop);
+
+    playerDiv.appendChild(info);
+    playerDiv.appendChild(button);
+    playerDiv.appendChild(timeDisplay);
+
+    playersDiv.appendChild(playerDiv);
+}
+</script>
+
+</body>
+</html>
+

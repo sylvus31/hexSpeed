@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chrono Ultimate Frisbee</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: inline-block;
+            width: 80px;
+        }
+        input {
+            padding: 5px;
+            margin-right: 10px;
+        }
+        button {
+            padding: 8px 15px;
+            cursor: pointer;
+        }
+        .player-container {
+            margin: 10px 0;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .player-button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 16px;
+            margin: 4px 2px;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+        .player-button:active {
+            background-color: #d32f2f;
+        }
+        .possession-time {
+            display: inline-block;
+            margin-left: 10px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>Chronomètre Ultimate Frisbee</h1>
+
+    <div class="form-group">
+        <label for="playerName">Nom :</label>
+        <input type="text" id="playerName" placeholder="Nom du joueur">
+        <label for="playerNumber">Numéro :</label>
+        <input type="text" id="playerNumber" placeholder="Numéro">
+        <button onclick="addPlayer()">Ajouter Joueur</button>
+    </div>
+
+    <div id="playersList"></div>
+
+    <script>
+        const players = [];
+
+        function addPlayer() {
+            const name = document.getElementById('playerName').value.trim();
+            const number = document.getElementById('playerNumber').value.trim();
+
+            if (name && number) {
+                const player = { name, number, possessions: [] };
+                players.push(player);
+                renderPlayers();
+                document.getElementById('playerName').value = '';
+                document.getElementById('playerNumber').value = '';
+            }
+        }
+
+        function renderPlayers() {
+            const container = document.getElementById('playersList');
+            container.innerHTML = '';
+
+            players.forEach((player, index) => {
+                const playerDiv = document.createElement('div');
+                playerDiv.className = 'player-container';
+
+                const button = document.createElement('button');
+                button.className = 'player-button';
+                button.textContent = `${player.name} (#${player.number})`;
+                button.onmousedown = () => startPossession(index);
+                button.onmouseup = () => endPossession(index);
+                button.ontouchstart = () => startPossession(index);
+                button.ontouchend = () => endPossession(index);
+
+                const timeSpan = document.createElement('span');
+                timeSpan.className = 'possession-time';
+                timeSpan.id = `time-${index}`;
+                timeSpan.textContent = '0s';
+
+                playerDiv.appendChild(button);
+                playerDiv.appendChild(timeSpan);
+                container.appendChild(playerDiv);
+            });
+        }
+
+        let startTime;
+        let activePlayerIndex = null;
+
+        function startPossession(index) {
+            startTime = new Date();
+            activePlayerIndex = index;
+        }
+
+        function endPossession(index) {
+            if (activePlayerIndex === index && startTime) {
+                const endTime = new Date();
+                const duration = Math.round((endTime - startTime) / 1000);
+                players[index].possessions.push(duration);
+                updatePossessionTime(index);
+                startTime = null;
+                activePlayerIndex = null;
+            }
+        }
+
+        function updatePossessionTime(index) {
+            const player = players[index];
+            const totalTime = player.possessions.reduce((sum, time) => sum + time, 0);
+            document.getElementById(`time-${index}`).textContent = `${totalTime}s`;
+        }
+    </script>
+</body>
+</html>
